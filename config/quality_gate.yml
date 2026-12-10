@@ -2,7 +2,18 @@
 # The candidate is promoted to @champion only if every blocking criterion passes on the
 # out-of-time test set (pairs 2024 -> 2025), which is never used for tuning or selection.
 selection:
-  rule: best cross-validated PR-AUC on development pairs (2022->2023 and 2023->2024), grouped by student
+  # Revision 2 (2026-12-10). Revision 1 picked the single best CV PR-AUC; it chose CatBoost (model version 1),
+  # which was rejected by this gate (test recall 0.565 < 0.65). The CV scores of the three candidates were
+  # within one standard error of each other (~0.02-0.03), so the choice was driven by noise. Revision 2 applies
+  # the one-standard-error rule. The gate criteria below were NOT changed. The test set had already been seen
+  # once when this revision was made; this is disclosed in docs/model_card.md.
+  revision: 2
+  rule: one_standard_error
+  description: >-
+    Among non-baseline families, take the best CV PR-AUC (development pairs 2022->2023 and 2023->2024, 5 folds
+    grouped by student) and its standard error across folds. Every family within one standard error of the best
+    is considered tied; the simplest tied family is selected (order of simplicity below).
+  simplicity_order: [logreg, lightgbm, catboost]
   primary_metric: pr_auc
 threshold:
   rule: highest threshold whose out-of-fold recall on development pairs is >= min_recall

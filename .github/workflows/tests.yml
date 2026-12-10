@@ -1,0 +1,24 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install pandas==2.2.3 numpy==1.26.4 openpyxl==3.1.5 scikit-learn==1.5.2 venn-abers==1.5.4 pyyaml pytest
+      - name: Run tests
+        run: python -m pytest -q tests
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check quality gate config parses
+        run: python -c "import yaml; g = yaml.safe_load(open('config/quality_gate.yml')); assert g['criteria']"

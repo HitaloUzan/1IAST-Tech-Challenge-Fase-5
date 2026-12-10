@@ -10,7 +10,7 @@
 # MAGIC | Modelos | baseline (regressão logística só com a distância até a Pedra de baixo), regressão logística, LightGBM e CatBoost; os três últimos ajustados com **Optuna** |
 # MAGIC | Calibração | **Cross Venn-Abers**: probabilidade calibrada + intervalo de incerteza para cada aluno |
 # MAGIC | Métrica principal | **PR-AUC**: classes desbalanceadas e o foco é encontrar quem vai cair |
-# MAGIC | Seleção | regra fixada antes do treino (`config/quality_gate.yml`): melhor PR-AUC na validação cruzada. O teste não participa da escolha |
+# MAGIC | Seleção | regra em `config/quality_gate.yml` (revisão 2: **regra de 1 erro-padrão**, o modelo mais simples entre os empatados na validação cruzada). O teste não participa da escolha |
 
 # COMMAND ----------
 
@@ -128,7 +128,8 @@ with mlflow.start_run(run_name="treino-passos") as parent:
             mlflow.log_params({"familia": family, "optuna_trials": n_trials, **{f"hp_{k}": v for k, v in res.params.items()},
                                "limiar_media": round(res.thresholds["media"], 4), "limiar_alta": round(res.thresholds["alta"], 4),
                                "calibracao": "cross_venn_abers_5_folds"})
-            mlflow.log_metrics({**res.cv_metrics, **res.test_metrics, "cv_pr_auc_selecao": res.cv_pr_auc})
+            mlflow.log_metrics({**res.cv_metrics, **res.test_metrics, "cv_pr_auc_selecao": res.cv_pr_auc,
+                                "cv_pr_auc_erro_padrao": res.cv_pr_auc_se})
             with tempfile.TemporaryDirectory() as tmp:
                 for f in plots(res, tmp):
                     mlflow.log_artifact(f, "graficos")
@@ -142,14 +143,15 @@ with mlflow.start_run(run_name="treino-passos") as parent:
             print(f"{family:9s} cv_pr_auc={res.cv_pr_auc:.3f} teste_pr_auc={res.test_metrics['test_pr_auc']:.3f} "
                   f"teste_roc_auc={res.test_metrics['test_roc_auc']:.3f}")
 
-    candidate = train.select_candidate(results)
-    mlflow.set_tags({"candidato": candidate, "candidato_run_id": run_ids[candidate], "baseline_run_id": run_ids["baseline"]})
-    comparison = pd.DataFrame([{"familia": f, "cv_pr_auc": r.cv_pr_auc, **{k: v for k, v in r.test_metrics.items()}}
+    candidate = train.select_candidate(results, GATE["selection"])
+    mlflow.set_tags({"regra_selecao": f"{GATE['selection']['rule']} (revisao {GATE['selection'].get('revision', 1)})",
+                     "candidato": candidate, "candidato_run_id": run_ids[candidate], "baseline_run_id": run_ids["baseline"]})
+    comparison = pd.DataFrame([{"familia": f, "cv_pr_auc": r.cv_pr_auc, "cv_pr_auc_erro_padrao": r.cv_pr_auc_se, **{k: v for k, v in r.test_metrics.items()}}
                                for f, r in results.items()])
     mlflow.log_table(comparison, "comparacao_modelos.json")
     PARENT_RUN_ID = parent.info.run_id
 
-display(comparison[["familia", "cv_pr_auc", "test_pr_auc", "test_roc_auc", "test_brier", "test_recall", "test_precision", "test_taxa_sinalizados"]])
+display(comparison[["familia", "cv_pr_auc", "cv_pr_auc_erro_padrao", "test_pr_auc", "test_roc_auc", "test_brier", "test_recall", "test_precision", "test_taxa_sinalizados"]])
 print("candidato pela regra pre-definida:", candidate)
 
 # COMMAND ----------

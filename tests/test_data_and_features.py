@@ -80,3 +80,15 @@ def test_2025_ids_are_relinked_by_inde_history():
     linked = data.link_student_ids(frames)[2025]
     assert linked["ra"].tolist() == ["RA-1", "2025|RA-9"]
     assert linked["ra_original"].tolist() == ["RA-2", "RA-9"]
+
+
+def test_one_standard_error_rule_picks_simplest_tied_model():
+    from types import SimpleNamespace
+    from passos import train
+    res = {f: SimpleNamespace(family=f, cv_pr_auc=cv, cv_pr_auc_se=0.02) for f, cv in
+           [("baseline", 0.38), ("logreg", 0.471), ("lightgbm", 0.478), ("catboost", 0.482)]}
+    rule = {"rule": "one_standard_error", "simplicity_order": ["logreg", "lightgbm", "catboost"]}
+    assert train.select_candidate(res, rule) == "logreg"
+    assert train.select_candidate(res, None) == "catboost"
+    res["logreg"].cv_pr_auc = 0.45  # no longer tied
+    assert train.select_candidate(res, rule) == "lightgbm"

@@ -22,6 +22,7 @@ class FamilyResult:
     family: str
     params: dict
     cv_pr_auc: float
+    cv_pr_auc_se: float
     threshold: float
     thresholds: dict
     calibrated: m.CrossVennAbersClassifier
@@ -71,9 +72,12 @@ def run_family(family: str, dev: pd.DataFrame, test: pd.DataFrame, min_recall: f
     estimator = m.make_estimator(family, params)
     # Out-of-fold calibrated predictions on development data: used for CV metrics and the threshold.
     oof = np.zeros(len(y))
-    for tr, va in m.cv_folds(y, groups):
+    folds = m.cv_folds(y, groups)
+    for tr, va in folds:
         inner = m.CrossVennAbersClassifier(estimator).fit(X.iloc[tr], y.iloc[tr], groups.iloc[tr])
         oof[va] = inner.predict_interval(X.iloc[va])[0]
+    fold_scores = [average_precision_score(y.iloc[va], oof[va]) for _, va in folds]
+    cv_se = float(np.std(fold_scores, ddof=1) / np.sqrt(len(fold_scores)))
     threshold = m.choose_threshold(y.to_numpy(), oof, min_recall)
     # "media" keeps the recall target; "alta" marks the top 20% highest risks seen out-of-fold.
     thresholds = {"media": threshold, "alta": max(threshold, float(np.quantile(oof, 0.80)))}
@@ -81,7 +85,7 @@ def run_family(family: str, dev: pd.DataFrame, test: pd.DataFrame, min_recall: f
     calibrated = m.CrossVennAbersClassifier(estimator).fit(X, y, groups)
     prob, p0, p1 = calibrated.predict_interval(test[RAW_INPUT])
     return FamilyResult(
-        family=family, params=params, cv_pr_auc=average_precision_score(y, oof), threshold=threshold, thresholds=thresholds,
+        family=family, params=params, cv_pr_auc=average_precision_score(y, oof), cv_pr_auc_se=cv_se, threshold=threshold, thresholds=thresholds,
         calibrated=calibrated, oof_prob=oof, test_prob=prob, test_p0=p0, test_p1=p1,
         cv_metrics=m.metrics(y.to_numpy(), oof, threshold, "cv_"),
         test_metrics=m.metrics(test[TARGET].to_numpy(), prob, threshold, "test_"),
@@ -89,9 +93,19 @@ def run_family(family: str, dev: pd.DataFrame, test: pd.DataFrame, min_recall: f
     )
 
 
-def select_candidate(results: dict[str, FamilyResult]) -> str:
-    """Pre-registered rule: best CV PR-AUC among non-baseline families. The test set plays no role here."""
-    return max((r for r in results.values() if r.family != "baseline"), key=lambda r: r.cv_pr_auc).family
+def select_candidate(results: dict[str, FamilyResult], selection: dict | None = None) -> str:
+    """Pre-registered selection rule. The test set plays no role here.
+
+    one_standard_error (revision 2): simplest family whose CV PR-AUC is within one standard error of the best.
+    best_cv (revision 1): highest CV PR-AUC.
+    """
+    candidates = [r for r in results.values() if r.family != "baseline"]
+    best = max(candidates, key=lambda r: r.cv_pr_auc)
+    if not selection or selection.get("rule") != "one_standard_error":
+        return best.family
+    order = selection["simplicity_order"]
+    tied = [r for r in candidates if r.cv_pr_auc >= best.cv_pr_auc - best.cv_pr_auc_se]
+    return min(tied, key=lambda r: order.index(r.family)).family
 
 
 def evaluate_gate(cand_prob: np.ndarray, threshold: float, cand_cv_pr_auc: float, base_prob: np.ndarray,

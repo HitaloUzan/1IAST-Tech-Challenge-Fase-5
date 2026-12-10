@@ -1,0 +1,46 @@
+DATATHON FASE 5 - PASSOS MAGICOS - ENTREGA
+==========================================
+
+Integrantes: <nome e RM de cada integrante>
+
+01. Repositorio GitHub
+    https://github.com/HitaloUzan/1IAST-Tech-Challenge-Fase-5
+    Codigo de dados, features, treino, avaliacao, registro, deploy, monitoramento, testes (tests/) e README com instrucoes.
+
+02. Pipeline de dados e features
+    notebooks/01_data_quality_and_features.py
+    Tabelas: workspace.passos_magicos.bronze_pede_2022..2025, silver_alunos, gold_features, gold_treino
+    Evidencia das validacoes: tabela workspace.passos_magicos.dq_resultados (historico por execucao)
+
+03. Experimentos MLflow
+    Experimento: /Users/<usuario>/passos_magicos_experimentos
+    Run pai "treino-passos" + runs filhos baseline, logreg, lightgbm, catboost (parametros, metricas de CV e de teste,
+    historico do Optuna, graficos, metricas por segmento e modelo empacotado), "quality-gate" e "deploy-e-inferencia".
+    Capturas: docs/evidencias/
+
+04. Modelo registrado
+    Unity Catalog: workspace.passos_magicos.passos_risco_queda_pedra, versao <N>, alias @champion
+    Assinatura: entrada com 18 campos (docs/model_card.md), saida com status, erros, prob_queda, prob_min, prob_max,
+    prioridade, fatores, campos_ausentes, aviso.
+
+05. Quality gate documentado
+    Criterios: config/quality_gate.yml (commit 80c475c, anterior ao primeiro treino)
+    Resultado: run "quality-gate" no MLflow e docs/model_card.md
+
+06. Deploy e inferencia
+    Endpoint Model Serving: passos-risco-queda-pedra
+    Entrada e saida reais (valida e invalida): run "deploy-e-inferencia" no MLflow e notebook 03 (secao 4)
+
+07. Aplicacao ou cliente de consumo
+    Databricks App (Streamlit): app/  -  <url do app>
+    Cliente REST: scripts/consultar_endpoint.py
+
+08. Monitoramento e governanca
+    docs/monitoring_plan.md, notebooks/04_monitoring.py, tabela workspace.passos_magicos.monitoramento,
+    job agendado passos-magicos-monitoramento
+
+09. Relatorio tecnico e apresentacao
+    <link do PDF/PPT>
+
+10. Video demonstrativo
+    <link do video>
