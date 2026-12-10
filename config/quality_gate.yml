@@ -1,0 +1,29 @@
+# Criteria fixed BEFORE any model was trained (see git history of this file).
+# The candidate is promoted to @champion only if every blocking criterion passes on the
+# out-of-time test set (pairs 2024 -> 2025), which is never used for tuning or selection.
+selection:
+  rule: best cross-validated PR-AUC on development pairs (2022->2023 and 2023->2024), grouped by student
+  primary_metric: pr_auc
+threshold:
+  rule: highest threshold whose out-of-fold recall on development pairs is >= min_recall
+  min_recall: 0.75
+criteria:
+  - name: ganho_pr_auc_sobre_baseline
+    description: candidate test PR-AUC minus baseline test PR-AUC
+    min: 0.03
+    blocking: true
+  - name: recall_teste
+    description: recall at the chosen threshold on the test set
+    min: 0.65
+    blocking: true
+  - name: brier_melhor_que_sem_habilidade
+    description: test Brier score below the no-skill Brier (prevalence * (1 - prevalence))
+    blocking: true
+  - name: recall_minimo_por_fase
+    description: recall at the chosen threshold in every phase group with at least 20 positives
+    min: 0.50
+    blocking: true
+  - name: diferenca_cv_teste
+    description: absolute gap between CV PR-AUC and test PR-AUC (overfitting / drift alert)
+    max: 0.15
+    blocking: false
