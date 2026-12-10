@@ -3,6 +3,7 @@ resources:
     passos_pipeline:
       name: passos-magicos-pipeline
       max_concurrent_runs: 1
+      timeout_seconds: 7200
       parameters:
         - name: catalog
           default: ${var.catalog}
@@ -14,6 +15,8 @@ resources:
           default: ${bundle.git.commit}
         - name: trials_scale
           default: "1.0"
+        - name: endpoint
+          default: ${var.endpoint}
       tasks:
         - task_key: data_quality_and_features
           notebook_task:
@@ -23,3 +26,32 @@ resources:
             - task_key: data_quality_and_features
           notebook_task:
             notebook_path: ../notebooks/02_train_and_evaluate.py
+        - task_key: register_and_inference
+          depends_on:
+            - task_key: train_and_evaluate
+          notebook_task:
+            notebook_path: ../notebooks/03_register_and_inference.py
+        - task_key: monitoring
+          depends_on:
+            - task_key: register_and_inference
+          notebook_task:
+            notebook_path: ../notebooks/04_monitoring.py
+
+    passos_monitoring:
+      name: passos-magicos-monitoramento
+      max_concurrent_runs: 1
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+        - name: endpoint
+          default: ${var.endpoint}
+      schedule:
+        quartz_cron_expression: "0 0 7 ? * MON"
+        timezone_id: America/Sao_Paulo
+        pause_status: PAUSED
+      tasks:
+        - task_key: monitoring
+          notebook_task:
+            notebook_path: ../notebooks/04_monitoring.py

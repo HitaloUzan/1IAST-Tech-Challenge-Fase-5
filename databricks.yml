@@ -6,6 +6,11 @@ variables:
     default: workspace
   schema:
     default: passos_magicos
+  endpoint:
+    default: passos-risco-queda-pedra
+  warehouse_id:
+    lookup:
+      warehouse: Serverless Starter Warehouse
 
 include:
   - resources/*.yml

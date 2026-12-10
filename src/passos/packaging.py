@@ -27,7 +27,7 @@ SERVING_REQUIREMENTS = [
 OUTPUT_SCHEMA = Schema([
     ColSpec("string", "status"), ColSpec("string", "erros"), ColSpec("double", "prob_queda"),
     ColSpec("double", "prob_min"), ColSpec("double", "prob_max"), ColSpec("string", "prioridade"),
-    ColSpec("string", "fatores"), ColSpec("string", "aviso"),
+    ColSpec("string", "fatores"), ColSpec("string", "campos_ausentes"), ColSpec("string", "aviso"),
 ])
 
 

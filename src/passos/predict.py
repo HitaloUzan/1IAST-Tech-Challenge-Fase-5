@@ -9,14 +9,15 @@ import pandas as pd
 
 from passos.features import RAW_CATEGORICAL, RAW_INPUT, RAW_NUMERIC, FeatureBuilder
 
-# (min, max, required). Optional fields may be null; the model imputes them.
+# (min, max, required). Optional fields may be null: the model imputes them and the response lists them
+# in "campos_ausentes", so the team knows the score used incomplete data.
 RULES: dict[str, tuple[float, float, bool]] = {
     "fase": (0, 9, True),
     "idade": (5, 30, True),
     "anos_programa": (0, 20, False),
     "inde": (0, 10, True),
-    "ian": (0, 10, True), "ida": (0, 10, True), "ieg": (0, 10, True), "iaa": (0, 10, True),
-    "ips": (0, 10, True), "ipp": (0, 10, False), "ipv": (0, 10, True),
+    "ian": (0, 10, False), "ida": (0, 10, False), "ieg": (0, 10, False), "iaa": (0, 10, False),
+    "ips": (0, 10, False), "ipp": (0, 10, False), "ipv": (0, 10, False),
     "nota_mat": (0, 10, False), "nota_por": (0, 10, False), "nota_ing": (0, 10, False),
     "defasagem": (-9, 9, False),
     "inde_ano_anterior": (0, 10, False),
@@ -24,6 +25,7 @@ RULES: dict[str, tuple[float, float, bool]] = {
 }
 INSTITUICOES = {"publica", "privada", "concluiu", "outro"}
 QUARTZO_MAX_INDE = 6.0
+IMPORTANT = ["ian", "ida", "ieg", "iaa", "ips", "ipp", "ipv", "inde_ano_anterior"]
 
 AVISO = ("Sinal de apoio à investigação pedagógica. Não é diagnóstico nem decisão sobre o estudante; "
          "deve ser lido junto com a avaliação da equipe.")
@@ -134,7 +136,9 @@ def score(calibrated, thresholds: dict, frame: pd.DataFrame) -> pd.DataFrame:
         "status": np.where(ok, "ok", "invalido"),
         "erros": [json.dumps(e, ensure_ascii=False) for e in errors],
         "prob_queda": np.nan, "prob_min": np.nan, "prob_max": np.nan,
-        "prioridade": None, "fatores": "[]", "aviso": AVISO,
+        "prioridade": None, "fatores": "[]",
+        "campos_ausentes": [json.dumps([c for c in IMPORTANT if pd.isna(X.at[i, c])]) for i in X.index],
+        "aviso": AVISO,
     }, index=frame.index)
     if ok.any():
         Xok = X[ok]

@@ -94,22 +94,27 @@ def select_candidate(results: dict[str, FamilyResult]) -> str:
     return max((r for r in results.values() if r.family != "baseline"), key=lambda r: r.cv_pr_auc).family
 
 
-def evaluate_gate(candidate: FamilyResult, baseline: FamilyResult, test: pd.DataFrame, gate: dict) -> pd.DataFrame:
+def evaluate_gate(cand_prob: np.ndarray, threshold: float, cand_cv_pr_auc: float, base_prob: np.ndarray,
+                  test: pd.DataFrame, gate: dict) -> pd.DataFrame:
+    """Apply the pre-registered criteria (config/quality_gate.yml) on the out-of-time test set."""
     crit = {c["name"]: c for c in gate["criteria"]}
-    tm, bm = candidate.test_metrics, baseline.test_metrics
-    seg = test.assign(y=test[TARGET], prob=candidate.test_prob, grupo_fase=m.fase_group(test["fase"]))
-    seg_tab = m.segment_metrics(seg, "grupo_fase", candidate.threshold)
+    y = test[TARGET].to_numpy()
+    tm = m.metrics(y, cand_prob, threshold)
+    bm = m.metrics(y, base_prob, threshold)
+    seg = test.assign(y=y, prob=cand_prob, grupo_fase=m.fase_group(test["fase"]))
+    seg_tab = m.segment_metrics(seg, "grupo_fase", threshold)
     eligible = seg_tab[seg_tab["positivos"] >= 20]
+    gain = tm["pr_auc"] - bm["pr_auc"]
+    gap = abs(cand_cv_pr_auc - tm["pr_auc"])
     rows = [
-        ("ganho_pr_auc_sobre_baseline", tm["test_pr_auc"] - bm["test_pr_auc"], f">= {crit['ganho_pr_auc_sobre_baseline']['min']}",
-         tm["test_pr_auc"] - bm["test_pr_auc"] >= crit["ganho_pr_auc_sobre_baseline"]["min"]),
-        ("recall_teste", tm["test_recall"], f">= {crit['recall_teste']['min']}", tm["test_recall"] >= crit["recall_teste"]["min"]),
-        ("brier_melhor_que_sem_habilidade", tm["test_brier"], f"< {tm['test_brier_sem_habilidade']:.4f}",
-         tm["test_brier"] < tm["test_brier_sem_habilidade"]),
+        ("ganho_pr_auc_sobre_baseline", gain, f">= {crit['ganho_pr_auc_sobre_baseline']['min']}",
+         gain >= crit["ganho_pr_auc_sobre_baseline"]["min"]),
+        ("recall_teste", tm["recall"], f">= {crit['recall_teste']['min']}", tm["recall"] >= crit["recall_teste"]["min"]),
+        ("brier_melhor_que_sem_habilidade", tm["brier"], f"< {tm['brier_sem_habilidade']:.4f}",
+         tm["brier"] < tm["brier_sem_habilidade"]),
         ("recall_minimo_por_fase", float(eligible["recall"].min()), f">= {crit['recall_minimo_por_fase']['min']}",
          bool((eligible["recall"] >= crit["recall_minimo_por_fase"]["min"]).all())),
-        ("diferenca_cv_teste", abs(candidate.cv_pr_auc - tm["test_pr_auc"]), f"<= {crit['diferenca_cv_teste']['max']}",
-         abs(candidate.cv_pr_auc - tm["test_pr_auc"]) <= crit["diferenca_cv_teste"]["max"]),
+        ("diferenca_cv_teste", gap, f"<= {crit['diferenca_cv_teste']['max']}", gap <= crit["diferenca_cv_teste"]["max"]),
     ]
     out = pd.DataFrame(rows, columns=["criterio", "valor", "limite", "passou"])
     out["bloqueante"] = out["criterio"].map(lambda c: crit[c]["blocking"])

@@ -84,3 +84,10 @@ def test_factor_reports_value_and_direction():
     values = pd.DataFrame({"ipv": [9.1], "ida": [5.0]})
     factors = predict.top_factors(contrib, values, {"ipv": 7.2, "ida": 6.0})[0]
     assert factors == [{"fator": "ponto de virada (IPV)", "peso": 0.8, "valor": 9.1, "sentido": "acima da média"}]
+
+
+def test_missing_indicator_is_scored_and_reported(monkeypatch):
+    monkeypatch.setattr(predict, "contributions", lambda cal, X: (pd.DataFrame({"inde": np.ones(len(X))}, index=X.index), X, {"inde": 7.0}))
+    out = predict.score(_Dummy(), {"alta": 0.6, "media": 0.3}, pd.DataFrame([{**VALID, "ips": None}]))
+    assert out.loc[0, "status"] == "ok"
+    assert "ips" in json.loads(out.loc[0, "campos_ausentes"])
