@@ -97,7 +97,11 @@ print("APROVADO" if approved else "REPROVADO")
 
 # COMMAND ----------
 
-mv = mlflow.register_model(f"runs:/{CANDIDATE_RUN}/model", MODEL_NAME)
+# Idempotent: a rerun of this step reuses the version already registered for the same candidate run.
+existing = [v for v in client.search_model_versions(f"name = '{MODEL_NAME}'") if v.run_id == CANDIDATE_RUN]
+mv = (min(existing, key=lambda v: int(v.version)) if existing
+      else mlflow.register_model(f"runs:/{CANDIDATE_RUN}/model", MODEL_NAME))
+print("versao", mv.version, "(reutilizada)" if existing else "(nova)")
 gate_txt = "; ".join(f"{r.criterio}={r.valor:.3f} ({'ok' if r.passou else 'falhou'})" for r in gate.itertuples())
 client.update_registered_model(MODEL_NAME, description=(
     "Probabilidade de o aluno da Passos Mágicos cair de Pedra no ano seguinte (sinal de apoio pedagógico, "
