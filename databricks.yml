@@ -1,0 +1,17 @@
+bundle:
+  name: passos_magicos_mlops
+
+variables:
+  catalog:
+    default: workspace
+  schema:
+    default: passos_magicos
+
+include:
+  - resources/*.yml
+
+targets:
+  dev:
+    default: true
+    workspace:
+      root_path: /Workspace/Users/${workspace.current_user.userName}/passos_magicos_mlops

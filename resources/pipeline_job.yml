@@ -1,0 +1,14 @@
+resources:
+  jobs:
+    passos_pipeline:
+      name: passos-magicos-pipeline
+      max_concurrent_runs: 1
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${var.schema}
+      tasks:
+        - task_key: data_quality_and_features
+          notebook_task:
+            notebook_path: ../notebooks/01_data_quality_and_features.py
