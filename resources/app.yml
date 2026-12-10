@@ -1,0 +1,15 @@
+resources:
+  apps:
+    passos_app:
+      name: passos-magicos-app
+      description: Prioridades de acompanhamento e simulacao de risco de queda de Pedra (Passos Magicos)
+      source_code_path: ../app
+      resources:
+        - name: serving-endpoint
+          serving_endpoint:
+            name: ${var.endpoint}
+            permission: CAN_QUERY
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
