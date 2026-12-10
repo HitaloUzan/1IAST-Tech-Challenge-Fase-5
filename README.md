@@ -87,7 +87,7 @@ Pré-requisitos: conta na [Databricks Free Edition](https://www.databricks.com/l
 Testes locais:
 
 ```bash
-python -m venv .venv && .venv/bin/pip install pandas==2.2.3 numpy==1.26.4 openpyxl scikit-learn==1.5.2 venn-abers==1.5.4 pyyaml pytest
+python -m venv .venv && .venv/bin/pip install pandas==2.2.3 numpy==1.26.4 openpyxl scikit-learn==1.5.2 venn-abers==1.5.4 optuna==4.2.1 pyyaml pytest
 .venv/bin/python -m pytest -q tests
 ```
 
