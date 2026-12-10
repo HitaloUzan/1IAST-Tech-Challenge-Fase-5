@@ -16,10 +16,10 @@ Integrantes: <nome e RM de cada integrante>
     Experimento: /Users/<usuario>/passos_magicos_experimentos
     Run pai "treino-passos" + runs filhos baseline, logreg, lightgbm, catboost (parametros, metricas de CV e de teste,
     historico do Optuna, graficos, metricas por segmento e modelo empacotado), "quality-gate" e "deploy-e-inferencia".
-    Capturas: docs/evidencias/
+    Evidencias exportadas: docs/evidencias/ (gate, inferencia valida/invalida, metricas por segmento, qualidade, monitoramento)
 
 04. Modelo registrado
-    Unity Catalog: workspace.passos_magicos.passos_risco_queda_pedra, versao <N>, alias @champion
+    Unity Catalog: workspace.passos_magicos.passos_risco_queda_pedra, versao 2, alias @champion
     Assinatura: entrada com 18 campos (docs/model_card.md), saida com status, erros, prob_queda, prob_min, prob_max,
     prioridade, fatores, campos_ausentes, aviso.
 
@@ -32,7 +32,7 @@ Integrantes: <nome e RM de cada integrante>
     Entrada e saida reais (valida e invalida): run "deploy-e-inferencia" no MLflow e notebook 03 (secao 4)
 
 07. Aplicacao ou cliente de consumo
-    Databricks App (Streamlit): app/  -  <url do app>
+    Databricks App (Streamlit): app/  -  https://passos-magicos-app-7474654564485845.aws.databricksapps.com (exige login no workspace)
     Cliente REST: scripts/consultar_endpoint.py
 
 08. Monitoramento e governanca

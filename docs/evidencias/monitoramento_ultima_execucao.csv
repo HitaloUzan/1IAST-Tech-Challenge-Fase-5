@@ -1,0 +1,30 @@
+metrica,grupo,valor,limite,status,modelo_versao,run_id,executado_em
+pct_alunos_com_campos_ausentes,completude,0.31167400881057267,<= 0.15,alerta,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+pct_linhas_invalidas,completude,0.0,<= 0.05,ok,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+psi_anos_programa,drift_entrada,0.11275784720293902,"alerta >= 0.1, critico >= 0.25",alerta,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+psi_defasagem,drift_entrada,0.13224584009939305,"alerta >= 0.1, critico >= 0.25",alerta,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+psi_fase,drift_entrada,0.2428043285964895,"alerta >= 0.1, critico >= 0.25",alerta,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+psi_iaa,drift_entrada,0.4547616957292355,"alerta >= 0.1, critico >= 0.25",critico,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+psi_ian,drift_entrada,0.0622940917766156,"alerta >= 0.1, critico >= 0.25",ok,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+psi_ida,drift_entrada,0.19167724515615336,"alerta >= 0.1, critico >= 0.25",alerta,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+psi_idade,drift_entrada,0.07287291089893422,"alerta >= 0.1, critico >= 0.25",ok,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+psi_ieg,drift_entrada,0.13281641558599605,"alerta >= 0.1, critico >= 0.25",alerta,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+psi_inde,drift_entrada,0.14123319187355157,"alerta >= 0.1, critico >= 0.25",alerta,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+psi_inde_ano_anterior,drift_entrada,0.2250315378528636,"alerta >= 0.1, critico >= 0.25",alerta,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+psi_ipp,drift_entrada,0.22956818937674361,"alerta >= 0.1, critico >= 0.25",alerta,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+psi_ips,drift_entrada,0.5300667437096308,"alerta >= 0.1, critico >= 0.25",critico,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+psi_ipv,drift_entrada,0.3175321352209486,"alerta >= 0.1, critico >= 0.25",critico,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+psi_nota_ing,drift_entrada,0.046600739813460614,"alerta >= 0.1, critico >= 0.25",ok,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+psi_nota_mat,drift_entrada,0.10615258770898332,"alerta >= 0.1, critico >= 0.25",alerta,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+psi_nota_por,drift_entrada,0.18636779695189115,"alerta >= 0.1, critico >= 0.25",alerta,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+psi_pedra_rank_ano_anterior,drift_entrada,0.054439875482496194,"alerta >= 0.1, critico >= 0.25",ok,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+pct_prioridade_alta,drift_previsao,0.2290748898678414,referencia 0.34,ok,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+pct_prioridade_baixa,drift_previsao,0.51431718061674,referencia 0.37,ok,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+pct_prioridade_media,drift_previsao,0.2566079295154185,referencia 0.29,ok,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+psi_prob_queda,drift_previsao,0.18461961919691156,alerta >= 0.1,alerta,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+endpoint_pronto_com_champion,operacao,1.0,versao 2,ok,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+backtest_brier_realizado,qualidade_realizada,0.1869398726431426,< 0.225,ok,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+backtest_pr_auc_realizado,qualidade_realizada,0.6208965449010891,>= 0.521,ok,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+backtest_prevalencia_realizada,qualidade_realizada,0.34268833087149186,informativo,ok,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+backtest_recall_realizado,qualidade_realizada,0.8146551724137931,>= 0.65,ok,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z
+qualidade_producao,qualidade_realizada,,PEDE 2026,aguardando,2,4cb736d7-c251-4ab6-aed3-d1aecfb32047,2026-12-10T19:15:04.533Z

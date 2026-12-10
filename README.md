@@ -26,7 +26,14 @@ A Pedra é derivada do INDE por faixas fixas, idênticas em todos os anos da bas
 
 ## Resultado
 
-Veja [`docs/model_card.md`](docs/model_card.md) para métricas completas, análise por segmento e limitações.
+| Modelo | PR-AUC teste | ROC-AUC teste | Recall teste |
+|---|---|---|---|
+| Baseline | 0,481 | 0,651 | 0,603 |
+| **Regressão logística (`@champion`, v2)** | **0,621** | **0,744** | **0,815** |
+| LightGBM (Optuna) | 0,567 | 0,682 | 0,711 |
+| CatBoost (Optuna) | 0,547 | 0,679 | 0,565 |
+
+Aprovado em todos os critérios do quality gate. A regra de seleção foi revisada uma vez, de forma documentada (regra de 1 erro-padrão), depois que o primeiro candidato foi reprovado. Detalhes, análise por segmento e limitações em [`docs/model_card.md`](docs/model_card.md); evidências exportadas em [`docs/evidencias/`](docs/evidencias/).
 
 ## Arquitetura
 
@@ -38,6 +45,7 @@ Detalhes em [`docs/architecture.md`](docs/architecture.md).
 | Treino e comparação | `02_train_and_evaluate` | runs no MLflow (baseline, regressão logística, LightGBM, CatBoost com Optuna) |
 | Gate, registro, deploy | `03_register_and_inference` | versão no Unity Catalog com `@champion`, endpoint `passos-risco-queda-pedra`, tabela `previsoes` |
 | Monitoramento | `04_monitoring` | tabela `monitoramento` (PSI, completude, qualidade realizada, saúde do endpoint) |
+| Consumo | `app/` (Databricks App) | radar de prioridades e simulação de um aluno via endpoint |
 
 Critérios do quality gate: [`config/quality_gate.yml`](config/quality_gate.yml), definidos e versionados antes do primeiro treino.
 

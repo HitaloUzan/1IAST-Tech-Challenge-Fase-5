@@ -1,0 +1,1 @@
+{"columns":["criterio","valor","limite","passou","bloqueante"],"data":[["ganho_pr_auc_sobre_baseline",0.1395011496,">= 0.03",true,true],["recall_teste",0.8146551724,">= 0.65",true,true],["brier_melhor_que_sem_habilidade",0.1869398726,"< 0.2253",true,true],["recall_minimo_por_fase",0.6571428571,">= 0.5",true,true],["diferenca_cv_teste",0.1494307199,"<= 0.15",true,false]]}
