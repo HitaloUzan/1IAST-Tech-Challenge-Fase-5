@@ -85,6 +85,7 @@ def build_inputs(silver: pd.DataFrame) -> pd.DataFrame:
     df["pedra_rank_ano_anterior"] = pedra_rank_from_inde(df["inde_ano_anterior"]).fillna(sheet_prev_rank)
     df["anos_programa"] = (df["ano"] - df["ano_ingresso"]).clip(lower=0)
     df["pedra_rank"] = pedra_rank_from_inde(df["inde"])
+    df[RAW_NUMERIC] = df[RAW_NUMERIC].astype("float64")  # same types as the model signature (all doubles)
     return df[["ra", "ano", "casa_magica", "pedra_rank", *RAW_INPUT]]
 
 

@@ -62,6 +62,11 @@ def test_model_inputs_never_include_identifiers_or_sensitive_columns():
     assert features.TARGET not in features.RAW_INPUT
 
 
+def test_inputs_match_signature_types():
+    inputs = features.build_inputs(_silver([_row("A", 2022, 6.8), _row("A", 2023, 7.3)]))
+    assert all(inputs[c].dtype == "float64" for c in features.RAW_NUMERIC)
+
+
 def test_feature_builder_distances_and_history():
     inputs = features.build_inputs(_silver([_row("A", 2022, 6.8), _row("A", 2023, 7.3)]))
     fb = features.FeatureBuilder().fit(inputs[features.RAW_INPUT])

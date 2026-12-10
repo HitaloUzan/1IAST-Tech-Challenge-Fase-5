@@ -32,7 +32,7 @@ from sklearn.metrics import average_precision_score
 
 sys.path.insert(0, os.path.abspath("../src"))
 from passos import train  # noqa: E402
-from passos.features import RAW_INPUT, TARGET  # noqa: E402
+from passos.features import RAW_INPUT, RAW_NUMERIC, TARGET  # noqa: E402
 
 for name, default in [("catalog", "workspace"), ("schema", "passos_magicos"), ("experiment", ""),
                       ("git_commit", "local"), ("endpoint", "passos-risco-queda-pedra")]:
@@ -184,6 +184,7 @@ with mlflow.start_run(run_id=parent_id):
 # COMMAND ----------
 
 champion = mlflow.pyfunc.load_model(f"models:/{MODEL_NAME}@champion")
+features_2025[RAW_NUMERIC] = features_2025[RAW_NUMERIC].astype("float64")  # signature expects doubles
 scored = champion.predict(features_2025[RAW_INPUT])
 batch = pd.concat([features_2025[["ra", "ano", *RAW_INPUT]].reset_index(drop=True), scored], axis=1)
 batch["ano_previsto"] = batch["ano"] + 1
