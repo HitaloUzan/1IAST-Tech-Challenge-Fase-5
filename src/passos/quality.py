@@ -64,6 +64,31 @@ def check_silver(silver: pd.DataFrame) -> list[CheckResult]:
     return out
 
 
+def check_linkage(silver: pd.DataFrame) -> list[CheckResult]:
+    """The student id must point to the same person across years.
+
+    Each sheet repeats the previous year's INDE; for a correct link it must equal the INDE
+    recorded in the previous sheet. This is what revealed that 2025 reissued the RA codes.
+    """
+    out: list[CheckResult] = []
+    prev = silver[["ra", "ano", "inde"]].assign(ano=lambda d: d["ano"] + 1).rename(columns={"inde": "inde_prev"})
+    joined = silver.merge(prev, on=["ra", "ano"], how="inner")
+    for ano, df in joined.groupby("ano"):
+        both = df["inde_ano_anterior"].notna() & df["inde_prev"].notna()
+        agree = float((df.loc[both, "inde_ano_anterior"] - df.loc[both, "inde_prev"]).abs().lt(1e-4).mean()) if both.any() else 1.0
+        out.append(CheckResult("silver", "historico_inde_coerente_no_vinculo", int(ano), agree, ">= 0.98", agree >= 0.98, True,
+                               f"n={int(both.sum())} alunos ligados ao ano anterior"))
+    for ano, df in silver.groupby("ano"):
+        has_hist = df["inde_ano_anterior"].notna()
+        if not has_hist.any() or int(ano) == int(silver["ano"].min()):
+            continue
+        linked = df.loc[has_hist, "ra"].isin(silver.loc[silver["ano"] == ano - 1, "ra"])
+        rate = float(linked.mean())
+        out.append(CheckResult("silver", "vinculo_com_ano_anterior_pct", int(ano), rate, ">= 0.90", rate >= 0.90, False,
+                               "alunos com INDE do ano anterior encontrados na aba anterior"))
+    return out
+
+
 def check_pairs(pairs: pd.DataFrame, target: str) -> list[CheckResult]:
     out: list[CheckResult] = []
     for ano, df in pairs.groupby("ano"):

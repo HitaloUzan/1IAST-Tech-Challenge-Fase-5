@@ -1,0 +1,4 @@
+resources:
+  experiments:
+    passos_experiment:
+      name: /Users/${workspace.current_user.userName}/passos_magicos_experimentos

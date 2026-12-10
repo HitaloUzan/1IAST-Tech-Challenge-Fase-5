@@ -41,27 +41,42 @@ def _silver(rows):
     return frame
 
 
+def _row(ra, ano, inde, **extra):
+    pedra = data.pedra_from_inde(pd.Series([inde])).iloc[0]
+    return {"ra": ra, "ano": ano, "inde": inde, "pedra": pedra, "pedra_rank": data.PEDRA_RANK[pedra], "fase": 2,
+            "ano_ingresso": 2020, "idade": 10, **{i.lower(): 7.0 for i in data.INDICATORS}, **extra}
+
+
 def test_training_pairs_label_and_exclusions():
-    rows = []
-    for ra, ano, inde in [("A", 2022, 7.5), ("A", 2023, 6.5),   # Ametista -> Agata: drop
-                          ("B", 2022, 6.5), ("B", 2023, 7.2),   # Agata -> Ametista: no drop
-                          ("C", 2022, 5.0), ("C", 2023, 4.0),   # Quartzo: not eligible
-                          ("D", 2022, 8.5)]:                    # no next year: no label
-        pedra = data.pedra_from_inde(pd.Series([inde])).iloc[0]
-        rows.append({"ra": ra, "ano": ano, "inde": inde, "pedra": pedra, "pedra_rank": data.PEDRA_RANK[pedra],
-                     "fase": 2, "ano_ingresso": 2020, **{i.lower(): 7.0 for i in data.INDICATORS}})
-    pairs = features.build_training_pairs(features.build_features(_silver(rows)))
+    rows = [_row("A", 2022, 7.5), _row("A", 2023, 6.5),   # Ametista -> Agata: drop
+            _row("B", 2022, 6.5), _row("B", 2023, 7.2),   # Agata -> Ametista: no drop
+            _row("C", 2022, 5.0), _row("C", 2023, 4.0),   # Quartzo: not eligible
+            _row("D", 2022, 8.5)]                         # no next year: no label
+    pairs = features.build_training_pairs(features.build_inputs(_silver(rows)))
     assert dict(zip(pairs["ra"], pairs[features.TARGET])) == {"A": 1, "B": 0}
 
 
-def test_features_never_include_identifiers_or_sensitive_columns():
-    assert not set(features.FEATURES) & set(features.EXCLUDED)
-    assert features.TARGET not in features.FEATURES
+def test_model_inputs_never_include_identifiers_or_sensitive_columns():
+    assert not set(features.RAW_INPUT) & set(features.EXCLUDED)
+    assert not set(features.MODEL_NUMERIC + features.MODEL_CATEGORICAL) & set(features.EXCLUDED)
+    assert features.TARGET not in features.RAW_INPUT
 
 
-def test_distance_to_lower_cutoff():
-    rows = [{"ra": "A", "ano": 2023, "inde": 7.3, "pedra": "Ametista", "pedra_rank": 2, "fase": 1,
-             **{i.lower(): 7.0 for i in data.INDICATORS}}]
-    feat = features.build_features(_silver(rows))
-    assert np.isclose(feat["dist_limite_inferior"].iloc[0], 0.3)
-    assert np.isclose(feat["dist_limite_superior"].iloc[0], 0.7)
+def test_feature_builder_distances_and_history():
+    inputs = features.build_inputs(_silver([_row("A", 2022, 6.8), _row("A", 2023, 7.3)]))
+    fb = features.FeatureBuilder().fit(inputs[features.RAW_INPUT])
+    out = fb.transform(inputs[features.RAW_INPUT]).iloc[1]
+    assert np.isclose(out["dist_limite_inferior"], 0.3)
+    assert np.isclose(out["dist_limite_superior"], 0.7)
+    assert np.isclose(out["delta_inde"], 0.5)
+    assert out["subiu_pedra_antes"] == 1.0 and out["caiu_pedra_antes"] == 0.0
+
+
+def test_2025_ids_are_relinked_by_inde_history():
+    rows = [_row("RA-1", 2024, 7.123456), _row("RA-2", 2024, 6.654321),
+            _row("RA-2", 2025, 6.2, inde_ano_anterior=7.123456),   # reissued code: really the RA-1 student
+            _row("RA-9", 2025, 8.0, inde_ano_anterior=9.999999)]   # no match: must not link to anyone
+    frames = {y: g.reset_index(drop=True) for y, g in _silver(rows).groupby("ano")}
+    linked = data.link_student_ids(frames)[2025]
+    assert linked["ra"].tolist() == ["RA-1", "2025|RA-9"]
+    assert linked["ra_original"].tolist() == ["RA-2", "RA-9"]

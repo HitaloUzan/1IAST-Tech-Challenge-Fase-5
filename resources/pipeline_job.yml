@@ -8,7 +8,18 @@ resources:
           default: ${var.catalog}
         - name: schema
           default: ${var.schema}
+        - name: experiment
+          default: ${resources.experiments.passos_experiment.name}
+        - name: git_commit
+          default: ${bundle.git.commit}
+        - name: trials_scale
+          default: "1.0"
       tasks:
         - task_key: data_quality_and_features
           notebook_task:
             notebook_path: ../notebooks/01_data_quality_and_features.py
+        - task_key: train_and_evaluate
+          depends_on:
+            - task_key: data_quality_and_features
+          notebook_task:
+            notebook_path: ../notebooks/02_train_and_evaluate.py

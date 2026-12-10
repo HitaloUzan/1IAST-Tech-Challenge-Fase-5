@@ -1,0 +1,116 @@
+"""Training orchestration: Optuna tuning with student-grouped CV, calibrated refit and out-of-time test."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Callable
+
+import numpy as np
+import optuna
+import pandas as pd
+from sklearn.metrics import average_precision_score
+
+from passos import model as m
+from passos.features import RAW_INPUT, TARGET
+
+FAMILIES = ["baseline", "logreg", "lightgbm", "catboost"]
+DEFAULT_TRIALS = {"baseline": 0, "logreg": 20, "lightgbm": 60, "catboost": 30}
+
+
+@dataclass
+class FamilyResult:
+    family: str
+    params: dict
+    cv_pr_auc: float
+    threshold: float
+    thresholds: dict
+    calibrated: m.CrossVennAbersClassifier
+    oof_prob: np.ndarray
+    test_prob: np.ndarray
+    test_p0: np.ndarray
+    test_p1: np.ndarray
+    cv_metrics: dict
+    test_metrics: dict
+    study: optuna.Study | None
+
+
+def split(pairs: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    dev = pairs[pairs["ano"].isin([2022, 2023])].reset_index(drop=True)
+    test = pairs[pairs["ano"] == 2024].reset_index(drop=True)
+    return dev, test
+
+
+def tune(family: str, X: pd.DataFrame, y: pd.Series, groups: pd.Series, n_trials: int,
+         on_trial: Callable[[int, dict, float], None] | None = None) -> tuple[dict, optuna.Study | None]:
+    if n_trials == 0:
+        return {}, None
+    folds = m.cv_folds(y, groups)
+
+    def objective(trial: optuna.Trial) -> float:
+        params = m.search_space(family, trial)
+        oof = m.oof_predict(m.make_estimator(family, params), X, y, folds)
+        score = average_precision_score(y, oof)
+        if on_trial:
+            on_trial(trial.number, params, score)
+        return score
+
+    optuna.logging.set_verbosity(optuna.logging.WARNING)
+    study = optuna.create_study(direction="maximize", sampler=optuna.samplers.TPESampler(seed=m.SEED),
+                                study_name=f"passos_{family}")
+    study.optimize(objective, n_trials=n_trials)
+    best = m.search_space(family, optuna.trial.FixedTrial(study.best_params))
+    return best, study
+
+
+def run_family(family: str, dev: pd.DataFrame, test: pd.DataFrame, min_recall: float, n_trials: int | None = None,
+               on_trial: Callable[[int, dict, float], None] | None = None) -> FamilyResult:
+    X, y, groups = dev[RAW_INPUT], dev[TARGET], dev["ra"]
+    n_trials = DEFAULT_TRIALS[family] if n_trials is None else n_trials
+    params, study = tune(family, X, y, groups, n_trials, on_trial)
+
+    estimator = m.make_estimator(family, params)
+    # Out-of-fold calibrated predictions on development data: used for CV metrics and the threshold.
+    oof = np.zeros(len(y))
+    for tr, va in m.cv_folds(y, groups):
+        inner = m.CrossVennAbersClassifier(estimator).fit(X.iloc[tr], y.iloc[tr], groups.iloc[tr])
+        oof[va] = inner.predict_interval(X.iloc[va])[0]
+    threshold = m.choose_threshold(y.to_numpy(), oof, min_recall)
+    # "media" keeps the recall target; "alta" marks the top 20% highest risks seen out-of-fold.
+    thresholds = {"media": threshold, "alta": max(threshold, float(np.quantile(oof, 0.80)))}
+
+    calibrated = m.CrossVennAbersClassifier(estimator).fit(X, y, groups)
+    prob, p0, p1 = calibrated.predict_interval(test[RAW_INPUT])
+    return FamilyResult(
+        family=family, params=params, cv_pr_auc=average_precision_score(y, oof), threshold=threshold, thresholds=thresholds,
+        calibrated=calibrated, oof_prob=oof, test_prob=prob, test_p0=p0, test_p1=p1,
+        cv_metrics=m.metrics(y.to_numpy(), oof, threshold, "cv_"),
+        test_metrics=m.metrics(test[TARGET].to_numpy(), prob, threshold, "test_"),
+        study=study,
+    )
+
+
+def select_candidate(results: dict[str, FamilyResult]) -> str:
+    """Pre-registered rule: best CV PR-AUC among non-baseline families. The test set plays no role here."""
+    return max((r for r in results.values() if r.family != "baseline"), key=lambda r: r.cv_pr_auc).family
+
+
+def evaluate_gate(candidate: FamilyResult, baseline: FamilyResult, test: pd.DataFrame, gate: dict) -> pd.DataFrame:
+    crit = {c["name"]: c for c in gate["criteria"]}
+    tm, bm = candidate.test_metrics, baseline.test_metrics
+    seg = test.assign(y=test[TARGET], prob=candidate.test_prob, grupo_fase=m.fase_group(test["fase"]))
+    seg_tab = m.segment_metrics(seg, "grupo_fase", candidate.threshold)
+    eligible = seg_tab[seg_tab["positivos"] >= 20]
+    rows = [
+        ("ganho_pr_auc_sobre_baseline", tm["test_pr_auc"] - bm["test_pr_auc"], f">= {crit['ganho_pr_auc_sobre_baseline']['min']}",
+         tm["test_pr_auc"] - bm["test_pr_auc"] >= crit["ganho_pr_auc_sobre_baseline"]["min"]),
+        ("recall_teste", tm["test_recall"], f">= {crit['recall_teste']['min']}", tm["test_recall"] >= crit["recall_teste"]["min"]),
+        ("brier_melhor_que_sem_habilidade", tm["test_brier"], f"< {tm['test_brier_sem_habilidade']:.4f}",
+         tm["test_brier"] < tm["test_brier_sem_habilidade"]),
+        ("recall_minimo_por_fase", float(eligible["recall"].min()), f">= {crit['recall_minimo_por_fase']['min']}",
+         bool((eligible["recall"] >= crit["recall_minimo_por_fase"]["min"]).all())),
+        ("diferenca_cv_teste", abs(candidate.cv_pr_auc - tm["test_pr_auc"]), f"<= {crit['diferenca_cv_teste']['max']}",
+         abs(candidate.cv_pr_auc - tm["test_pr_auc"]) <= crit["diferenca_cv_teste"]["max"]),
+    ]
+    out = pd.DataFrame(rows, columns=["criterio", "valor", "limite", "passou"])
+    out["bloqueante"] = out["criterio"].map(lambda c: crit[c]["blocking"])
+    return out

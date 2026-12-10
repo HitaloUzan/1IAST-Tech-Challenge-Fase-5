@@ -95,18 +95,18 @@ display(silver.groupby("ano").agg(alunos=("ra", "count"), inde_medio=("inde", "m
 # MAGIC ## Gold: features e alvo
 # MAGIC
 # MAGIC - **Unidade de análise:** aluno-ano. **Momento da previsão:** fim do ano *t*, depois do fechamento do INDE.
-# MAGIC - **Features** só usam informação disponível no ano *t* (indicadores, notas, Pedra atual e histórico).
+# MAGIC - **Entradas do modelo** (`gold_features`): só informação disponível no ano *t* (indicadores, notas, INDE e histórico). As features derivadas são calculadas dentro do próprio modelo (`FeatureBuilder`), para treino e produção usarem o mesmo código.
+# MAGIC - **Vínculo entre anos:** em 2025 o RA foi reemitido (o mesmo código aponta para outro aluno). O aluno de 2025 é ligado ao de 2024 pelo INDE 24 registrado na própria aba, e a verificação `historico_inde_coerente_no_vinculo` bloqueia o pipeline se o vínculo não bater.
 # MAGIC - **Excluídos do modelo:** RA, nome, turma, gênero, textos de avaliadores e qualquer dado do ano *t+1*.
 # MAGIC - **Fora do alvo:** alunos Quartzo (não há Pedra abaixo) e alunos da Casa Mágica em 2025 (INDE com outra fórmula).
 
 # COMMAND ----------
 
-feat = features.build_features(silver)
-pairs = features.build_training_pairs(feat)
+inputs = features.build_inputs(silver)
+pairs = features.build_training_pairs(inputs)
 
-feature_cols = ["ra", "ano", *features.FEATURES, "pedra"]
-spark.createDataFrame(feat[feature_cols]).write.mode("overwrite").option("overwriteSchema", "true").saveAsTable("gold_features")
-spark.createDataFrame(pairs[[*feature_cols, "ano_alvo", features.TARGET]]).write.mode("overwrite").option("overwriteSchema", "true").saveAsTable("gold_treino")
+spark.createDataFrame(inputs).write.mode("overwrite").option("overwriteSchema", "true").saveAsTable("gold_features")
+spark.createDataFrame(pairs).write.mode("overwrite").option("overwriteSchema", "true").saveAsTable("gold_treino")
 
 display(pairs.groupby("ano").agg(pares=(features.TARGET, "size"), taxa_queda=(features.TARGET, "mean")).reset_index())
 
@@ -118,7 +118,7 @@ display(pairs.groupby("ano").agg(pares=(features.TARGET, "size"), taxa_queda=(fe
 
 # COMMAND ----------
 
-results = quality.check_silver(silver) + quality.check_pairs(pairs, features.TARGET)
+results = quality.check_silver(silver) + quality.check_linkage(silver) + quality.check_pairs(pairs, features.TARGET)
 dq = quality.to_frame(results)
 dq["run_id"] = RUN_ID
 dq["executado_em"] = RUN_AT

@@ -18,7 +18,7 @@ PEDRA_RANK = {name: rank for rank, name in enumerate(PEDRA_ORDER)}
 PEDRA_CUTOFFS = [6.0, 7.0, 8.0]
 
 SILVER_COLUMNS = [
-    "ra", "ano", "fase", "fase_raw", "turma", "idade", "genero", "instituicao",
+    "ra", "ra_original", "ano", "fase", "fase_raw", "turma", "idade", "genero", "instituicao",
     "ano_ingresso", "inde", "pedra", "pedra_rank", *[c.lower() for c in INDICATORS],
     "nota_mat", "nota_por", "nota_ing", "defasagem", "casa_magica",
     "inde_ano_anterior", "pedra_ano_anterior", "n_pedras_historico",
@@ -135,9 +135,36 @@ def _instituicao(value: object) -> str:
     return "outro"
 
 
+RENUMBERED_ID_YEARS = (2025,)
+
+
+def link_student_ids(frames: dict[int, pd.DataFrame]) -> dict[int, pd.DataFrame]:
+    """Give every row a student id that is stable across years.
+
+    In 2025 the RA was reissued: the same code points to a different student (birth date and the
+    INDE history columns do not match the 2024 sheet). Each 2025 row carries its own previous-year
+    INDE ("INDE 24", many decimals), which works as a fingerprint to find the 2024 record. Rows that
+    cannot be matched get an id that never collides with earlier years, so no false link is created.
+    """
+    out = {}
+    for year, df in frames.items():
+        df = df.copy()
+        df["ra_original"] = df["ra"]
+        if year in RENUMBERED_ID_YEARS and (year - 1) in frames:
+            prev = frames[year - 1]
+            key_prev = prev["inde"].round(6)
+            unique_prev = prev.loc[key_prev.notna() & ~key_prev.duplicated(keep=False)]
+            lookup = dict(zip(unique_prev["inde"].round(6), unique_prev["ra"]))
+            matched = df["inde_ano_anterior"].round(6).map(lookup)
+            matched = matched.where(~(matched.notna() & matched.duplicated(keep=False)))  # ambiguous: do not link
+            df["ra"] = matched.where(matched.notna(), f"{year}|" + df["ra_original"].astype(str))
+        out[year] = df
+    return out
+
+
 def build_silver(sheets: dict[int, pd.DataFrame]) -> pd.DataFrame:
-    frames = [harmonize_year(df, year) for year, df in sheets.items()]
-    silver = pd.concat(frames, ignore_index=True)
+    frames = link_student_ids({year: harmonize_year(df, year) for year, df in sheets.items()})
+    silver = pd.concat(frames.values(), ignore_index=True)
     # Pedra is derived from INDE with fixed cutoffs; recompute where the sheet has gaps ("INCLUIR", blanks).
     derived = pedra_from_inde(silver["inde"])
     silver["pedra"] = silver["pedra"].where(silver["pedra"].notna(), derived)
