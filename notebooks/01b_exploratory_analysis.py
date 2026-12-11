@@ -60,7 +60,7 @@ display(figures["01_volume_e_nulos"])
 # MAGIC %md
 # MAGIC ## 2. Como a Pedra é definida
 # MAGIC
-# MAGIC O dicionário de dados (PEDE 2020–2021) descreve faixas de INDE para cada Pedra (Quartzo 2,405–5,506; Ágata 5,506–6,868; Ametista 6,868–8,230; Topázio 8,230–9,294). **Nos dados de 2022–2025 elas não valem**: a Pedra registrada na planilha segue a régua 6 / 7 / 8.
+# MAGIC O dicionário de dados (PEDE 2020–2021) descreve faixas de INDE para cada Pedra (Quartzo 2,405–5,506; Ágata 5,506–6,868; Ametista 6,868–8,230; Topázio 8,230–9,294). **Nos dados de 2022–2025 elas não valem**: reproduzem a Pedra da planilha em só 82,4% dos alunos (689 de 3.907 na Pedra errada), enquanto a régua 6 / 7 / 8 reproduz 99,3%.
 # MAGIC
 # MAGIC - Em 2023 e 2024 a régua bate com a planilha em 100% dos alunos.
 # MAGIC - Em 2022, 22 de 860 alunos (2,6%) têm INDE até 0,06 acima do corte e ainda constam na Pedra de baixo (o corte daquele ano parece ter sido ~7,03 e ~8,06).

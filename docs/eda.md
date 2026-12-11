@@ -42,7 +42,7 @@ Fontes: *Dicionário Dados Datathon* (PEDE 2020–2021) e *PEDE: Pontos importan
 
 ![Régua da Pedra](eda/02_regua_pedra.png)
 
-As faixas do dicionário antigo (linhas tracejadas) **não valem** em 2022–2025: a Pedra da planilha segue a régua 6 / 7 / 8 (linhas pretas).
+As faixas do dicionário antigo (linhas tracejadas) **não valem** em 2022–2025: reproduzem a Pedra da planilha em só 82,4% dos alunos (689 de 3.907 ficariam na Pedra errada). A régua 6 / 7 / 8 (linhas pretas) reproduz 99,3%.
 
 | Ano | Alunos com Pedra | Divergem da régua 6/7/8 | Onde |
 |---|---|---|---|
