@@ -65,7 +65,7 @@ resources:
       name: passos-magicos-app-reinicio
       max_concurrent_runs: 1
       schedule:
-        quartz_cron_expression: "0 0 6 * * ?"
+        quartz_cron_expression: "0 0 0/2 * * ?"
         timezone_id: America/Sao_Paulo
         pause_status: UNPAUSED
       tasks:

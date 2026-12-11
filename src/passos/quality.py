@@ -6,7 +6,10 @@ from dataclasses import asdict, dataclass
 
 import pandas as pd
 
-from passos.data import INDICATORS, PEDRA_ORDER
+from passos.data import INDICATORS, PEDRA_ORDER, numeric_sources, raw_column
+
+# Known non-numeric placeholders in numeric fields (documented in the README); anything else blocks the pipeline.
+ALLOWED_TEXT = {"INCLUIR"}
 
 
 @dataclass
@@ -23,6 +26,29 @@ class CheckResult:
 
 def _ratio(mask: pd.Series) -> float:
     return float(mask.mean()) if len(mask) else 0.0
+
+
+def check_types(sheets: dict[int, pd.DataFrame]) -> list[CheckResult]:
+    """Numeric fields: count filled raw values that are not numbers (they would silently become null)."""
+    out: list[CheckResult] = []
+    for ano, df in sheets.items():
+        for name, cands in numeric_sources(int(ano)).items():
+            raw = raw_column(df, *cands)
+            text = raw.astype(str).str.strip()
+            filled = raw.notna() & text.ne("") & text.str.lower().ne("none")
+            bad = filled & pd.to_numeric(raw, errors="coerce").isna()
+            unexpected = bad & ~text.str.upper().isin(ALLOWED_TEXT)
+            n_bad, n_unexp = int(bad.sum()), int(unexpected.sum())
+            detail = f"{n_bad - n_unexp} placeholders conhecidos ({', '.join(sorted(ALLOWED_TEXT))}) viram nulo" if n_bad else ""
+            out.append(CheckResult("bronze", f"tipo_numerico_{name}", int(ano), n_unexp, "== 0", n_unexp == 0, True, detail))
+    return out
+
+
+def check_silver_schema(silver: pd.DataFrame) -> list[CheckResult]:
+    numeric = ["ano", "fase", "idade", "inde", *[i.lower() for i in INDICATORS], "nota_mat", "nota_por", "nota_ing",
+               "defasagem", "inde_ano_anterior", "ano_ingresso"]
+    wrong = [c for c in numeric if not pd.api.types.is_numeric_dtype(silver[c])]
+    return [CheckResult("silver", "esquema_tipos_numericos", None, len(wrong), "== 0", not wrong, True, ", ".join(wrong))]
 
 
 def check_silver(silver: pd.DataFrame) -> list[CheckResult]:

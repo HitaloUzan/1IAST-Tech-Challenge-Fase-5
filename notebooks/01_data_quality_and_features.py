@@ -115,10 +115,19 @@ display(pairs.groupby("ano").agg(pares=(features.TARGET, "size"), taxa_queda=(fe
 # MAGIC %md
 # MAGIC ## Qualidade
 # MAGIC Checks bloqueantes interrompem o pipeline; os demais ficam registrados como alerta.
+# MAGIC
+# MAGIC | Tipo | Verificações |
+# MAGIC |---|---|
+# MAGIC | Tipos | valores não numéricos em campos numéricos (bronze; só `INCLUIR` é tolerado) e esquema numérico da silver |
+# MAGIC | Nulos | % de nulos por indicador, INDE e idade, por ano |
+# MAGIC | Duplicidade | RA único por ano; par aluno-ano único na gold |
+# MAGIC | Faixas plausíveis | indicadores e INDE entre 0 e 10; idade entre 5 e 30; fase mapeada; Pedra válida |
+# MAGIC | Consistência | IDA coerente com as notas; histórico do INDE coerente no vínculo entre anos |
+# MAGIC | Alvo | taxa de queda entre 5% e 60% e pelo menos 300 pares por ano |
 
 # COMMAND ----------
 
-results = quality.check_silver(silver) + quality.check_linkage(silver) + quality.check_pairs(pairs, features.TARGET)
+results = quality.check_types(bronze_frames) + quality.check_silver_schema(silver) + quality.check_silver(silver) + quality.check_linkage(silver) + quality.check_pairs(pairs, features.TARGET)
 dq = quality.to_frame(results)
 dq["run_id"] = RUN_ID
 dq["executado_em"] = RUN_AT

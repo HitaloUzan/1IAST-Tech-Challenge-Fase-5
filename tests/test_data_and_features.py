@@ -97,3 +97,11 @@ def test_one_standard_error_rule_picks_simplest_tied_model():
     assert train.select_candidate(res, None) == "catboost"
     res["logreg"].cv_pr_auc = 0.45  # no longer tied
     assert train.select_candidate(res, rule) == "lightgbm"
+
+
+def test_type_check_flags_unexpected_text_but_tolerates_incluir():
+    from passos import quality
+    sheet = pd.DataFrame({"RA": ["a", "b", "c"], "INDE 2024": ["7.1", "INCLUIR", "sete"], "IAN": [5, 10, None]})
+    res = {r.check: r for r in quality.check_types({2024: sheet})}
+    assert res["tipo_numerico_inde"].valor == 1 and not res["tipo_numerico_inde"].passou
+    assert res["tipo_numerico_ian"].passou

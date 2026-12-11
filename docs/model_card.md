@@ -7,7 +7,7 @@
 | Calibração | Cross Venn-Abers (5 folds): probabilidade com intervalo `[prob_min, prob_max]` |
 | Treino | pares 2022→2023 e 2023→2024 (1.158 pares), tabela `gold_treino` versão Delta 3 |
 | Teste | pares 2024→2025 (677 pares), fora do tempo, não usado na escolha do modelo |
-| Código | commit `2fb58c6` · run de treino `5d403d304ada43809f7ba83e6ae307fb` |
+| Código | commit `2fb58c6` · run pai `treino-passos` `5d403d304ada43809f7ba83e6ae307fb` · run do modelo (`logreg`) `bf6e48f4c519401d901ce8f1800df3be` |
 | Endpoint | `passos-risco-queda-pedra` (CPU, escala a zero) |
 
 ## Uso pretendido

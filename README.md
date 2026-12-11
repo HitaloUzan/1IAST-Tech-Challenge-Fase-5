@@ -117,7 +117,7 @@ A resposta traz, por aluno: `status`, `erros`, `prob_queda`, `prob_min`/`prob_ma
 ## Limitações do ambiente (Free Edition)
 
 - Só compute serverless; cada notebook instala as versões fixadas em `requirements.txt`.
-- Endpoints apenas em CPU; apps rodam até 24 h após cada deploy (basta reiniciar).
+- Endpoints apenas em CPU; o app para sozinho (cerca de 24 h ligado, ou quando a plataforma desliga a computação). O job `passos-magicos-app-reinicio` confere a cada 2 h e o liga de novo; para ligar na hora: Compute → Apps → passos-magicos-app → Start.
 - O TabPFN (modelo fundacional para tabelas) foi avaliado, mas a licença dos pesos exige login interativo, o que impede um pipeline automatizado e reprodutível.
 
 ## Dados e privacidade

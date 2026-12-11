@@ -80,18 +80,38 @@ def parse_fase(raw: pd.Series, year: int) -> pd.Series:
     return fase
 
 
+def numeric_sources(year: int) -> dict[str, tuple[str, ...]]:
+    """Silver numeric column -> candidate raw column names (normalized) in that year's sheet."""
+    yy, prev_yy = str(year)[2:], str(year - 1)[2:]
+    return {
+        "inde": (f"inde_{year}", f"inde_{yy}"),
+        "ano_ingresso": ("ano_ingresso",),
+        **{ind.lower(): (ind.lower(),) for ind in INDICATORS},
+        "nota_mat": ("matem", "mat"),
+        "nota_por": ("portug", "por"),
+        "nota_ing": ("ingles", "ing"),
+        "defasagem": ("defasagem", "defas"),
+        "inde_ano_anterior": (f"inde_{prev_yy}", f"inde_{year - 1}"),
+    }
+
+
+def raw_column(df: pd.DataFrame, *candidates: str) -> pd.Series:
+    cols = {normalize_column(c): c for c in df.columns}
+    for cand in candidates:
+        if cand in cols:
+            return df[cols[cand]]
+    return pd.Series(np.nan, index=df.index)
+
+
 def harmonize_year(df: pd.DataFrame, year: int) -> pd.DataFrame:
     """Turn one raw sheet into the common silver schema."""
     cols = {normalize_column(c): c for c in df.columns}
     yy = str(year)[2:]
 
     def col(*candidates: str) -> pd.Series:
-        for cand in candidates:
-            if cand in cols:
-                return df[cols[cand]]
-        return pd.Series(np.nan, index=df.index)
+        return raw_column(df, *candidates)
 
-    inde = to_number(col(f"inde_{year}", f"inde_{yy}"))
+    numeric = {name: to_number(col(*cands)) for name, cands in numeric_sources(year).items()}
     pedra = col(f"pedra_{year}", f"pedra_{yy}").map(normalize_pedra)
     fase_raw = col("fase").astype(str)
 
@@ -104,20 +124,12 @@ def harmonize_year(df: pd.DataFrame, year: int) -> pd.DataFrame:
         "idade": parse_age(col(f"idade_{yy}", "idade")),
         "genero": col("genero").map(lambda v: {"menina": "F", "feminino": "F", "menino": "M", "masculino": "M"}.get(str(v).strip().lower())),
         "instituicao": col("instituicao_de_ensino").astype(str).map(_instituicao),
-        "ano_ingresso": to_number(col("ano_ingresso")),
-        "inde": inde,
         "pedra": pedra,
+        **numeric,
     })
-    for ind in INDICATORS:
-        out[ind.lower()] = to_number(col(ind.lower()))
-    out["nota_mat"] = to_number(col("matem", "mat"))
-    out["nota_por"] = to_number(col("portug", "por"))
-    out["nota_ing"] = to_number(col("ingles", "ing"))
-    out["defasagem"] = to_number(col("defasagem", "defas"))
     out["casa_magica"] = (year == 2025) & fase_raw.str.upper().str.match(r"^11")
 
     prev_yy = str(year - 1)[2:]
-    out["inde_ano_anterior"] = to_number(col(f"inde_{prev_yy}", f"inde_{year - 1}"))
     out["pedra_ano_anterior"] = col(f"pedra_{prev_yy}", f"pedra_{year - 1}").map(normalize_pedra)
     hist = [c for c in ("pedra_20", "pedra_21", "pedra_22", "pedra_23", "pedra_24") if c in cols and int("20" + c[-2:]) < year]
     out["n_pedras_historico"] = df[[cols[c] for c in hist]].notna().sum(axis=1) if hist else 0

@@ -52,5 +52,5 @@ flowchart LR
 ## Limitações do ambiente (Free Edition)
 
 - Só compute serverless; o ambiente padrão traz pacotes antigos, então cada notebook instala `requirements.txt`.
-- Endpoints apenas em CPU e em número limitado; apps rodam até 24 h após cada deploy.
+- Endpoints apenas em CPU e em número limitado; o app para sozinho (cerca de 24 h ou por desligamento da plataforma) e o job `passos-magicos-app-reinicio` o religa a cada 2 h.
 - Inference tables do endpoint não são usadas: o registro das previsões é feito pela tabela `previsoes` (lote) e pelo log de cada execução no MLflow.

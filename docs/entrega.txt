@@ -44,7 +44,7 @@ Integrantes:
 
 08. Monitoramento e governanca
     docs/monitoring_plan.md, notebooks/04_monitoring.py, tabela workspace.passos_magicos.monitoramento,
-    job agendado passos-magicos-monitoramento; job diario passos-magicos-app-reinicio mantem o app no ar
+    job agendado passos-magicos-monitoramento; job passos-magicos-app-reinicio (a cada 2 h) religa o app se ele parar
 
 09. Relatorio tecnico e apresentacao
     docs/apresentacao/Apresentacao_Passos_Magicos_Fase5.pdf (e .pptx com notas do apresentador)
