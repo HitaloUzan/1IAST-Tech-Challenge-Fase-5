@@ -274,6 +274,7 @@ with tab1:
         table["inde_ano_anterior"] = table["inde_ano_anterior"].map(lambda v: "—" if pd.isna(v) else f"{v:.2f}")
         table["faixa"] = [f"{a:.0%} – {b:.0%}" for a, b in zip(table.pop("prob_min"), table.pop("prob_max"))]
         table["prioridade"] = table["prioridade"].map(lambda k: PRIO[k]["nome"])
+        table["prob_queda"] = (table["prob_queda"] * 100).round()
         st.caption(f"{len(view)} alunos · modelo v{df['modelo_versao'].iloc[0]} · ordenados pela chance de queda")
         st.dataframe(
             table, hide_index=True, use_container_width=True, height=380,
@@ -285,8 +286,8 @@ with tab1:
                 "historico": "Histórico",
                 "inde": st.column_config.NumberColumn("INDE", format="%.2f"),
                 "inde_ano_anterior": "INDE ano anterior",
-                "prob_queda": st.column_config.ProgressColumn("Chance de queda", format="%.2f", min_value=0,
-                                                              max_value=1),
+                "prob_queda": st.column_config.ProgressColumn("Chance de queda", format="%d%%", min_value=0,
+                                                              max_value=100),
                 "faixa": "Faixa plausível",
                 "prioridade": "Prioridade",
             },
