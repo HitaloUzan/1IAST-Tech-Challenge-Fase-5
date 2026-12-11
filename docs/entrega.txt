@@ -42,10 +42,11 @@ Integrantes:
 
 08. Monitoramento e governanca
     docs/monitoring_plan.md, notebooks/04_monitoring.py, tabela workspace.passos_magicos.monitoramento,
-    job agendado passos-magicos-monitoramento
+    job agendado passos-magicos-monitoramento; job diario passos-magicos-app-reinicio mantem o app no ar
 
 09. Relatorio tecnico e apresentacao
-    <link do PDF/PPT>
+    docs/apresentacao/Apresentacao_Passos_Magicos_Fase5.pdf (e .pptx com notas do apresentador)
+    https://github.com/HitaloUzan/1IAST-Tech-Challenge-Fase-5/tree/main/docs/apresentacao
 
 10. Video demonstrativo
     <link do video>
