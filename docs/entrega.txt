@@ -1,7 +1,11 @@
 DATATHON FASE 5 - PASSOS MAGICOS - ENTREGA
 ==========================================
 
-Integrantes: <nome e RM de cada integrante>
+Integrantes:
+    Hitalo Mateus Fernandes Uzan - RM373138
+    Naiara Martins Correa - RM372724
+    Pedro Henrique Garcia - RM373955
+    Valter Massaro - RM370566
 
 01. Repositorio GitHub
     https://github.com/HitaloUzan/1IAST-Tech-Challenge-Fase-5
@@ -16,6 +20,7 @@ Integrantes: <nome e RM de cada integrante>
     Experimento: /Users/<usuario>/passos_magicos_experimentos
     Run pai "treino-passos" + runs filhos baseline, logreg, lightgbm, catboost (parametros, metricas de CV e de teste,
     historico do Optuna, graficos, metricas por segmento e modelo empacotado), "quality-gate" e "deploy-e-inferencia".
+    Capturas de tela: docs/evidencias/prints/ (runs, run escolhido, modelo no Unity Catalog, endpoint, job, app)
     Evidencias exportadas: docs/evidencias/ (gate, inferencia valida/invalida, metricas por segmento, qualidade, monitoramento)
 
 04. Modelo registrado
