@@ -13,6 +13,8 @@ Integrantes:
 
 02. Pipeline de dados e features
     notebooks/01_data_quality_and_features.py
+    Analise exploratoria: notebooks/01b_exploratory_analysis.py (graficos no MLflow, run "analise_exploratoria")
+    e resumo com dicionario de dados em docs/eda.md
     Tabelas: workspace.passos_magicos.bronze_pede_2022..2025, silver_alunos, gold_features, gold_treino
     Evidencia das validacoes: tabela workspace.passos_magicos.dq_resultados (historico por execucao)
 

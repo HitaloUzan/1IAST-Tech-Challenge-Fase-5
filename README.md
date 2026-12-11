@@ -16,7 +16,7 @@ Pipeline de Machine Learning reproduzível na Databricks para apoiar a identific
 | Validação | CV de 5 folds **agrupada por aluno** nos pares 2022→2023 e 2023→2024; **teste fora do tempo** nos pares 2024→2025 |
 | Uso | priorizar conversas e acompanhamento pedagógico; nunca decidir sobre o aluno |
 
-A Pedra é derivada do INDE por faixas fixas, idênticas em todos os anos da base (Quartzo < 6, Ágata < 7, Ametista < 8, Topázio ≥ 8). "Atingiu PV" só está preenchido em 2022 e por isso não foi usado como alvo.
+A Pedra é derivada do INDE por faixas fixas (Quartzo < 6, Ágata < 7, Ametista < 8, Topázio ≥ 8), que reproduzem a Pedra da planilha em 99,3% dos alunos de 2022–2025; as faixas do dicionário antigo não se aplicam ([análise exploratória](docs/eda.md#2-como-a-pedra-é-definida)). "Atingiu PV" só está preenchido em 2022 e por isso não foi usado como alvo.
 
 ## Achados de dados que mudaram o projeto
 
@@ -42,6 +42,7 @@ Detalhes em [`docs/architecture.md`](docs/architecture.md).
 | Etapa | Notebook | Saída |
 |---|---|---|
 | Dados e qualidade | `01_data_quality_and_features` | `bronze_pede_<ano>`, `silver_alunos`, `gold_features`, `gold_treino`, `dq_resultados` |
+| Análise exploratória | `01b_exploratory_analysis` | gráficos e tabelas no MLflow (run `analise_exploratoria`); resumo em [`docs/eda.md`](docs/eda.md) |
 | Treino e comparação | `02_train_and_evaluate` | runs no MLflow (baseline, regressão logística, LightGBM, CatBoost com Optuna) |
 | Gate, registro, deploy | `03_register_and_inference` | versão no Unity Catalog com `@champion`, endpoint `passos-risco-queda-pedra`, tabela `previsoes` |
 | Monitoramento | `04_monitoring` | tabela `monitoramento` (PSI, completude, qualidade realizada, saúde do endpoint) |
@@ -55,18 +56,20 @@ Critérios do quality gate: [`config/quality_gate.yml`](config/quality_gate.yml)
 ├── databricks.yml                 # Declarative Automation Bundle
 ├── resources/                     # jobs (pipeline e monitoramento) e experimento MLflow
 ├── config/quality_gate.yml        # critérios de promoção
-├── notebooks/                     # 01 dados · 02 treino · 03 gate/registro/deploy · 04 monitoramento
+├── notebooks/                     # 01 dados · 01b análise exploratória · 02 treino · 03 gate/registro/deploy · 04 monitoramento
 ├── src/passos/
 │   ├── data.py                    # leitura, harmonização e religação dos alunos
 │   ├── quality.py                 # verificações de qualidade
 │   ├── features.py                # entradas, FeatureBuilder (features dentro do modelo) e alvo
 │   ├── model.py                   # famílias de modelo, Cross Venn-Abers, métricas
+│   ├── eda.py                     # análise exploratória (gráficos e tabelas)
 │   ├── train.py                   # Optuna, seleção e quality gate
 │   ├── predict.py                 # contrato de entrada, validação, explicação, pyfunc
 │   ├── packaging.py               # assinatura e empacotamento MLflow
 │   └── monitoring.py              # PSI e qualidade realizada
 ├── app/                           # Databricks App (Streamlit)
 ├── scripts/consultar_endpoint.py  # cliente REST
+├── scripts/gerar_eda.py           # gera docs/eda/ localmente a partir da planilha
 ├── tests/                         # testes unitários (inclui test_input_validation.py)
 └── docs/                          # arquitetura, model card, plano de monitoramento
 ```
@@ -95,7 +98,7 @@ Pré-requisitos: conta na [Databricks Free Edition](https://www.databricks.com/l
 Testes locais:
 
 ```bash
-python -m venv .venv && .venv/bin/pip install pandas==2.2.3 numpy==1.26.4 openpyxl scikit-learn==1.5.2 venn-abers==1.5.4 optuna==4.2.1 pyyaml pytest
+python -m venv .venv && .venv/bin/pip install pandas==2.2.3 numpy==1.26.4 openpyxl scikit-learn==1.5.2 venn-abers==1.5.4 optuna==4.2.1 matplotlib==3.9.2 pyyaml pytest
 .venv/bin/python -m pytest -q tests
 ```
 

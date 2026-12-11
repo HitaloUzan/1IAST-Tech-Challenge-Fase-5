@@ -1,0 +1,18 @@
+segmento,valor,pares,taxa_queda
+ano,2022,522,0.28
+ano,2023,636,0.275
+ano,2024,677,0.343
+pedra,Ametista,828,0.312
+pedra,Topázio,565,0.343
+pedra,Ágata,442,0.229
+grupo_fase,1-2,777,0.375
+grupo_fase,3-4,459,0.207
+grupo_fase,5+,149,0.168
+grupo_fase,ALFA,450,0.316
+instituicao,concluiu,2,0.5
+instituicao,privada,247,0.186
+instituicao,publica,1586,0.319
+distancia_limite,"< 0,25",432,0.458
+distancia_limite,"0,25-0,5",451,0.335
+distancia_limite,"0,5-1",921,0.22
+distancia_limite,>= 1,31,0.032

@@ -21,6 +21,11 @@ resources:
         - task_key: data_quality_and_features
           notebook_task:
             notebook_path: ../notebooks/01_data_quality_and_features.py
+        - task_key: exploratory_analysis
+          depends_on:
+            - task_key: data_quality_and_features
+          notebook_task:
+            notebook_path: ../notebooks/01b_exploratory_analysis.py
         - task_key: train_and_evaluate
           depends_on:
             - task_key: data_quality_and_features
