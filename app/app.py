@@ -292,7 +292,11 @@ with tab1:
                 "prioridade": "Prioridade",
             },
         )
-        st.download_button("Baixar lista filtrada (CSV)", table.to_csv(index=False).encode("utf-8"),
+        st.download_button("Baixar lista filtrada (CSV)", table.rename(columns={"codigo": "Aluno (código)", "fase_nome": "Fase", "historico": "Histórico",
+                                        "inde": "INDE", "inde_ano_anterior": "INDE ano anterior",
+                                        "prob_queda": "Chance de queda (%)", "faixa": "Faixa plausível",
+                                        "prioridade": "Prioridade"})
+                           .to_csv(index=False, sep=";", decimal=",").encode("utf-8-sig"),
                            file_name=f"radar_passos_{ano}.csv", mime="text/csv")
 
         if len(view):
