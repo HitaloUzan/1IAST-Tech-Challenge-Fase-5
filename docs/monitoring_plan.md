@@ -9,6 +9,18 @@
 | Completude | % de alunos com indicadores ausentes · % de linhas inválidas | 15% · 5% | conferir a coleta do PEDE |
 | Qualidade realizada | PR-AUC, recall e Brier quando o PEDE do ano seguinte sai | PR-AUC abaixo do gate − 0,10, recall < 0,65, Brier ≥ sem habilidade | retreinar e passar de novo pelo quality gate |
 | Operação | endpoint pronto e servindo a versão `@champion` | — | se fora do ar, usar a tabela `previsoes` |
+| Operação | latência p95, taxa de erro 4xx/5xx e chamadas por dia do endpoint (métricas do Model Serving) | p95 > 5 s com o endpoint aquecido · erros 5xx > 1% | olhar os logs do servidor do endpoint; a primeira chamada após escala a zero é lenta por desenho |
+| Operação | % de respostas com `status = invalido` | > 5% das chamadas | entrada fora do contrato: revisar o cliente que chama, não o modelo |
+
+## Logs e rastreabilidade
+
+- **Execução do pipeline:** cada etapa é uma tarefa do job `passos-magicos-pipeline`, com histórico de execuções e saída dos notebooks.
+- **Previsões em lote:** a tabela `previsoes` guarda, por aluno, a entrada, a saída, `modelo`, `modelo_versao` e `executado_em`. Ela só recebe linhas novas (append), então dá para saber qual versão gerou cada previsão.
+- **Experimentos:** o MLflow liga cada versão registrada ao run que a treinou: parâmetros, métricas, artefatos, commit do código e versão Delta da tabela de treino.
+- **Endpoint:** a aba de métricas e os logs do servidor do Model Serving.
+  - As *inference tables* (gravar toda chamada do endpoint numa tabela Delta) seriam o próximo passo.
+  - Não foram ativadas na Free Edition; a tabela `previsoes` cumpre esse papel para o lote.
+- **Qualidade dos dados:** a tabela `dq_resultados` guarda o resultado de cada verificação por execução.
 
 Os resultados ficam na tabela `monitoramento` (uma linha por métrica e execução) e o job `passos-magicos-monitoramento` pode rodar toda segunda às 7h (agendado e pausado por padrão).
 

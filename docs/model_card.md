@@ -44,6 +44,20 @@ Brier "sem habilidade" (prever a prevalência para todos): 0,225 no teste. Limia
 
 No teste, o modelo sinaliza 63% dos alunos como prioridade média ou alta e encontra 81% dos que de fato caíram; a precisão é 44% (contra 34% de prevalência). A escolha favorece recall porque deixar de acompanhar um aluno que cai custa mais do que uma conversa a mais.
 
+### Erros no teste e impacto dos limiares
+
+Matriz de confusão no teste (677 alunos, 2024→2025), com "sinalizado" = prioridade média ou alta:
+
+| | Caiu de Pedra | Não caiu |
+|---|---|---|
+| **Sinalizado** | 189 (acerto) | 237 (falso positivo) |
+| **Não sinalizado** | 43 (falso negativo) | 208 (acerto) |
+
+- **Falso positivo** (237): uma conversa de acompanhamento com um aluno que não cairia. Custo baixo: tempo da equipe, sem consequência para o aluno, porque a previsão nunca decide nada sozinha.
+- **Falso negativo** (43): um aluno que cai sem ter sido priorizado. É o erro mais caro, por isso o limiar de "média" foi escolhido para encontrar pelo menos 75% dos que caem.
+- Subir o limiar reduziria as conversas extras e aumentaria os alunos perdidos. A prioridade **alta** (20% maiores riscos) serve para a equipe começar por onde a chance é maior quando o tempo é curto.
+- Os erros se concentram nas fases mais avançadas (tabela por segmento abaixo): lá o modelo perde 7 de 11 quedas.
+
 ## Seleção e quality gate
 
 Critérios definidos e versionados antes do primeiro treino (`config/quality_gate.yml`, commit `80c475c`).
@@ -94,6 +108,12 @@ Leitura: as previsões para 2026 devem ser tratadas com mais cautela que o teste
 
 ## Limitações
 
+- **Associação, não causa.** Os "fatores que mais pesaram" mostram quais valores puxaram a estimativa para cima neste modelo. Não provam que melhorar um indicador evita a queda.
+- **Vieses possíveis.**
+  - O alvo depende da régua do INDE, que mudou de cálculo entre anos.
+  - Alunos novos não têm histórico e recebem um valor imputado.
+  - As fases mais avançadas têm poucos casos e o recall cai para 36%.
+  - O gênero fica fora do modelo e é usado só para auditoria: o desempenho é parecido entre F e M (PR-AUC 0,63 e 0,62).
 - Poucos dados (1.835 pares no total) e ganho moderado sobre o baseline.
 - As mudanças de metodologia da ONG quebram a comparabilidade entre anos.
 - O modelo não conhece fatores externos (família, saúde, escola).

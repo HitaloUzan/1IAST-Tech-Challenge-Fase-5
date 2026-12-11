@@ -120,3 +120,16 @@ A resposta traz, por aluno: `status`, `erros`, `prob_queda`, `prob_min`/`prob_ma
 ## Dados e privacidade
 
 Base PEDE 2022–2025 disponibilizada pela FIAP: https://github.com/FIAP/Pos_Tech_DTAT/tree/main/Fase%205/Datathon (não versionada aqui). Os nomes já vêm anonimizados; o RA serve apenas para ligar o aluno entre anos e nunca é entrada do modelo; o gênero é usado só para auditar viés. Mais em [`docs/monitoring_plan.md`](docs/monitoring_plan.md).
+
+Nenhum token ou credencial fica no repositório:
+- a CLI usa o perfil local (`databricks auth login`);
+- o cliente REST lê `DATABRICKS_HOST` e `DATABRICKS_TOKEN` do ambiente;
+- o app usa a identidade de serviço da própria Databricks, com permissão só de leitura na tabela `previsoes` e de consulta ao endpoint.
+
+## Próximos passos
+
+1. **Medir a qualidade real:** quando sair o PEDE 2026, comparar as previsões guardadas em `previsoes` com o que aconteceu e rodar o monitoramento.
+2. **Revisar os indicadores de 2025 com a equipe pedagógica:** o drift crítico em IAA, IPS e IPV pode ser uma mudança de metodologia. Ajustar o pipeline antes de retreinar.
+3. **Fases 5 ou mais:** coletar mais casos ou criar um modelo próprio. Hoje o recall nesse grupo é baixo (4 de 11 quedas encontradas).
+4. **Ativar as *inference tables* do endpoint** num workspace que as ofereça, para guardar toda chamada online.
+5. **Ouvir a equipe:** registrar se a conversa com o aluno sinalizado aconteceu e o que foi feito. Isso permite medir o efeito do acompanhamento, e não só a previsão.
