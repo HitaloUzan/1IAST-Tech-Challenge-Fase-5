@@ -351,6 +351,17 @@ with tab2:
 
 with tab3:
     ui("""
+<div class='sec'>Por que olhar para a Pedra</div>
+<p style='color:#9A9AAB;margin:-4px 0 14px'>Todo ano a ONG calcula o <b>INDE</b> (nota geral de 0 a 10 que junta IAN, IDA, IEG, IAA, IPS, IPP e IPV) e classifica o aluno numa Pedra:
+<b>Quartzo</b> abaixo de 6 · <b>Ágata</b> de 6 a 7 · <b>Ametista</b> de 7 a 8 · <b>Topázio</b> 8 ou mais. É a faixa que a própria equipe usa para acompanhar o aluno.</p>
+<div class='grid3'>
+<div class='card info'><div class='n'>POR QUE NÃO O PONTO DE VIRADA</div><h4>Só existe em 2022</h4>
+<p>"Atingiu PV" só está preenchido em 2022 (113 sim, 747 não). Com um ano só não dá para aprender com o passado e testar no ano seguinte.</p></div>
+<div class='card info'><div class='n'>POR QUE NÃO A PEDRA DO ANO</div><h4>Seria refazer uma conta</h4>
+<p>A Pedra vem do INDE, que é a ponderação dos indicadores do mesmo ano. Prever a Pedra do ano com esses indicadores seria vazamento: métrica perfeita, utilidade zero.</p></div>
+<div class='card info'><div class='n'>POR QUE O ANO SEGUINTE</div><h4>Agir antes da queda</h4>
+<p>Com o que se sabe no fim do ano, qual a chance de o aluno cair de Pedra no próximo? É observável todo ano, sem vazamento, e diz com quem conversar antes. Quem está colado no limite cai em 46% dos casos; a 1 ponto ou mais, em 3%.</p></div>
+</div>
 <div class='sec'>Como ler o resultado</div>
 <div class='grid3'>
 <div class='card info'><div class='n'>01 · O QUE É</div><h4>Chance de cair de Pedra</h4>
@@ -367,7 +378,7 @@ with tab3:
 <p>Não use a previsão para decidir bolsa, permanência ou qualquer medida sobre o aluno. Os fatores mostram associação, não causa.</p></div>
 </div>
 <div class='sec'>De onde vem a resposta</div>
-<div class='pipe'><span>PEDE 2022–2025</span><i>→</i><span>Delta bronze · silver · gold</span><i>→</i><span>Treino + Optuna</span><i>→</i><span>MLflow</span><i>→</i><span>Quality gate</span><i>→</i><span>Unity Catalog @champion</span><i>→</i><span>Model Serving</span><i>→</i><span>Este app</span></div>
+<div class='pipe'><span>PEDE 2022–2025</span><i>→</i><span>Delta bronze · silver · gold</span><i>→</i><span>Análise exploratória</span><i>→</i><span>Treino + Optuna</span><i>→</i><span>MLflow</span><i>→</i><span>Quality gate</span><i>→</i><span>Unity Catalog @champion</span><i>→</i><span>Model Serving</span><i>→</i><span>Este app</span></div>
 """)
 
 ui("<div class='foot'>Datathon Fase 5 · Pós-Tech · pipeline Databricks: Delta → MLflow → Unity Catalog → "

@@ -14,6 +14,8 @@
 
 Estimar a chance de um aluno da Passos Mágicos **cair de Pedra** no próximo ciclo do PEDE, para a equipe pedagógica **priorizar conversas e acompanhamento**. É um sinal de apoio à investigação. Não deve ser usado para decidir bolsa, permanência, punição ou qualquer medida sobre o aluno.
 
+**Por que este alvo.** O "Atingiu PV" só existe em 2022; prever a Pedra do mesmo ano seria refazer a conta do INDE (vazamento). A queda de Pedra no ano seguinte é observável em todos os anos, usa só informação disponível no fim do ano *t* e indica com quem conversar antes da queda. Detalhes no [README](../README.md#por-que-esse-alvo).
+
 Fora do escopo: alunos em Quartzo (INDE < 6, não há Pedra abaixo e já são prioridade máxima) e alunos da Casa Mágica (INDE com outra fórmula em 2025).
 
 ## Entrada e saída

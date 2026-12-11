@@ -16,7 +16,18 @@ Pipeline de Machine Learning reproduzível na Databricks para apoiar a identific
 | Validação | CV de 5 folds **agrupada por aluno** nos pares 2022→2023 e 2023→2024; **teste fora do tempo** nos pares 2024→2025 |
 | Uso | priorizar conversas e acompanhamento pedagógico; nunca decidir sobre o aluno |
 
-A Pedra é derivada do INDE por faixas fixas (Quartzo < 6, Ágata < 7, Ametista < 8, Topázio ≥ 8), que reproduzem a Pedra da planilha em 99,3% dos alunos de 2022–2025; as faixas do dicionário antigo não se aplicam ([análise exploratória](docs/eda.md#2-como-a-pedra-é-definida)). "Atingiu PV" só está preenchido em 2022 e por isso não foi usado como alvo.
+### Por que esse alvo
+
+Todo ano a ONG calcula o **INDE** de cada aluno (nota de 0 a 10 que pondera IAN, IDA, IEG, IAA, IPS, IPP e IPV) e o classifica numa **Pedra**: Quartzo (< 6), Ágata (6 a 7), Ametista (7 a 8) e Topázio (≥ 8). É a faixa que a própria equipe usa para acompanhar o aluno.
+
+| Opção | Por que não / por que sim |
+|---|---|
+| Ponto de Virada ("Atingiu PV"), sugerido no enunciado | Só está preenchido em 2022 (113 sim, 747 não). Sem outros anos não dá para treinar com o passado e testar no ano seguinte. |
+| Pedra do próprio ano | Seria vazamento: a Pedra vem do INDE, que é a ponderação dos indicadores do mesmo ano. O modelo só refaria a conta. |
+| Queda do INDE em qualquer valor | Cair de 7,8 para 7,7 não muda nada na prática; mudar de faixa muda o acompanhamento. |
+| **Queda de Pedra no ano seguinte** (escolhido) | Observável em todos os anos (1.835 pares), sem vazamento (entradas de *t*, resultado de *t+1*), permite teste fora do tempo e responde a uma pergunta útil: com quem conversar **antes** da queda. Cerca de 30% dos alunos caem por ano. |
+
+A análise exploratória confirmou o sentido da escolha: quem está a menos de 0,25 ponto do limite da Pedra cai em 46% dos casos; a 1 ponto ou mais, em 3%. As faixas fixas (Quartzo < 6, Ágata < 7, Ametista < 8, Topázio ≥ 8) reproduzem a Pedra da planilha em 99,3% dos alunos de 2022–2025; as faixas do dicionário antigo não se aplicam ([análise exploratória](docs/eda.md#2-como-a-pedra-é-definida)).
 
 ## Achados de dados que mudaram o projeto
 
