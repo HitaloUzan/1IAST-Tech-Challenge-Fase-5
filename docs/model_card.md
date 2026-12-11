@@ -89,7 +89,7 @@ Resultado do gate para a versão 2 (`docs/evidencias/quality_gate_resultado.json
 
 ## Dados e qualidade
 
-109 verificações por execução (`docs/evidencias/dq_resultados_ultima_execucao.csv`), 108 aprovadas; a única falha é esperada e não bloqueante (IPP não existe em 2022). Destaques:
+166 verificações por execução (`docs/evidencias/dq_resultados_ultima_execucao.csv`): tipos, nulos, duplicidade, faixas plausíveis, consistência e alvo. 165 aprovadas; a única falha é esperada e não bloqueante (IPP não existe em 2022). Destaques:
 
 - **RA reemitido em 2025**: alunos religados pelo INDE 24 da própria aba (99,3% vinculados; histórico coerente em 100% dos vínculos, verificação bloqueante).
 - **Fases renumeradas em 2025**, levadas à escala 2022–2024.

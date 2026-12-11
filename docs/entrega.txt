@@ -17,30 +17,41 @@ Integrantes:
     e resumo com dicionario de dados em docs/eda.md
     Tabelas: workspace.passos_magicos.bronze_pede_2022..2025, silver_alunos, gold_features, gold_treino
     Evidencia das validacoes: tabela workspace.passos_magicos.dq_resultados (historico por execucao)
+    166 verificacoes (tipos, nulos, duplicidade, faixas, consistencia, alvo), ultima execucao:
+    https://github.com/HitaloUzan/1IAST-Tech-Challenge-Fase-5/blob/main/docs/evidencias/dq_resultados_ultima_execucao.csv
 
 03. Experimentos MLflow
     Experimento: /Users/<usuario>/passos_magicos_experimentos
     Run pai "treino-passos" + runs filhos baseline, logreg, lightgbm, catboost (parametros, metricas de CV e de teste,
     historico do Optuna, graficos, metricas por segmento e modelo empacotado), "quality-gate" e "deploy-e-inferencia".
-    Capturas de tela: docs/evidencias/prints/ (runs, run escolhido, modelo no Unity Catalog, endpoint, job, app)
+    Capturas de tela: https://github.com/HitaloUzan/1IAST-Tech-Challenge-Fase-5/blob/main/docs/evidencias/prints/01_mlflow_runs.png
+                      https://github.com/HitaloUzan/1IAST-Tech-Challenge-Fase-5/blob/main/docs/evidencias/prints/02_mlflow_run_logreg.png
+    Run que originou o modelo: logreg (bf6e48f4c519401d901ce8f1800df3be), filho de treino-passos, commit 2fb58c6
     Evidencias exportadas: docs/evidencias/ (gate, inferencia valida/invalida, metricas por segmento, qualidade, monitoramento)
 
 04. Modelo registrado
     Unity Catalog: workspace.passos_magicos.passos_risco_queda_pedra, versao 2, alias @champion
     Assinatura: entrada com 18 campos (docs/model_card.md), saida com status, erros, prob_queda, prob_min, prob_max,
     prioridade, fatores, campos_ausentes, aviso.
+    Capturas: https://github.com/HitaloUzan/1IAST-Tech-Challenge-Fase-5/blob/main/docs/evidencias/prints/03_uc_modelo.png
+              https://github.com/HitaloUzan/1IAST-Tech-Challenge-Fase-5/blob/main/docs/evidencias/prints/04_uc_versao2.png
 
 05. Quality gate documentado
     Criterios: config/quality_gate.yml (commit 80c475c, anterior ao primeiro treino)
-    Resultado: run "quality-gate" no MLflow e docs/model_card.md
+    Resultado: run "quality-gate" no MLflow, https://github.com/HitaloUzan/1IAST-Tech-Challenge-Fase-5/blob/main/docs/evidencias/quality_gate_resultado.json
+    Justificativa (incluindo a v1 reprovada): https://github.com/HitaloUzan/1IAST-Tech-Challenge-Fase-5/blob/main/docs/model_card.md#seleção-e-quality-gate
 
 06. Deploy e inferencia
     Endpoint Model Serving: passos-risco-queda-pedra
     Entrada e saida reais (valida e invalida): run "deploy-e-inferencia" no MLflow e notebook 03 (secao 4)
+    https://github.com/HitaloUzan/1IAST-Tech-Challenge-Fase-5/blob/main/docs/evidencias/inferencia_valida.json
+    https://github.com/HitaloUzan/1IAST-Tech-Challenge-Fase-5/blob/main/docs/evidencias/inferencia_invalida.json
+    Captura: https://github.com/HitaloUzan/1IAST-Tech-Challenge-Fase-5/blob/main/docs/evidencias/prints/05_endpoint.png
 
 07. Aplicacao ou cliente de consumo
     Databricks App (Streamlit): app/  -  https://passos-magicos-app-7474654564485845.aws.databricksapps.com (exige login no workspace)
     Cliente REST: scripts/consultar_endpoint.py
+    Capturas: https://github.com/HitaloUzan/1IAST-Tech-Challenge-Fase-5/blob/main/docs/evidencias/prints/07_app_radar.png (e 08, 09)
 
 08. Monitoramento e governanca
     docs/monitoring_plan.md, notebooks/04_monitoring.py, tabela workspace.passos_magicos.monitoramento,
